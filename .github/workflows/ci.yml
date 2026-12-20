@@ -1,0 +1,25 @@
+# The sandbox's whole CI: the two checks gaia's master ruleset requires, by the
+# same names. quality-gate fails when a file named FAIL is in the tree.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: ["gitea-mq/**"]
+permissions:
+  contents: read
+jobs:
+  title:
+    name: Validate PR Title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo ok
+  gate:
+    name: quality-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fail on demand
+        run: |
+          if [ -e FAIL ]; then echo "::error file=FAIL::FAIL is in the tree"; exit 1; fi
